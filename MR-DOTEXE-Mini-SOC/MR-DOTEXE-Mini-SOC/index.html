@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090909">
+<meta name="description" content="MR.DOTEXE Sentinel — a multilingual security operations showcase interface.">
+<title>MR.DOTEXE // MINI SOC</title>
+<style>
+:root{
+  --bg:#070506;--panel:#11090b;--panel2:#190b0f;--line:#351018;--muted:#9a8589;
+  --text:#fff4f5;--red:#ff1238;--red2:#710014;--green:#40d99a;--amber:#ffbd4a;
+  --blue:#72a7ff;--radius:13px;--shadow:0 14px 40px #0008;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 75% -20%,#650015 0,transparent 38%),radial-gradient(ellipse at 0% 55%,#240008 0,transparent 30%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit;text-decoration:none}
+.app{min-height:100vh;display:grid;grid-template-columns:245px minmax(0,1fr)}
+.sidebar{background:#0c0c0c;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}
+.brand-mark{width:48px;height:48px;border:1px solid #b00025;background:linear-gradient(145deg,#30000b,#100407);border-radius:12px;display:grid;place-items:center;overflow:hidden;box-shadow:0 0 24px #ff002f55, inset 0 0 16px #ff123822}.brand-mark img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 5px #ff1238)}
+.brand-name{font-weight:900;letter-spacing:1.4px;font-size:15px}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:2px}
+.nav-label{font-size:10px;color:#686868;letter-spacing:1.8px;font-weight:800;padding:0 11px;margin-bottom:8px}
+.nav{display:grid;gap:5px}
+.nav button{display:flex;align-items:center;gap:12px;padding:11px 12px;border:1px solid transparent;background:transparent;color:#aaa;border-radius:9px;text-align:left;width:100%;transition:.2s}
+.nav button:hover,.nav button.active{background:#211014;border-color:#4b1821;color:white}
+.nav button.active .nav-icon{color:var(--red)}
+.nav-icon{width:18px;text-align:center;font-size:16px;color:#777}
+.nav-count{margin-left:auto;font-size:10px;background:#35121a;color:#ff7180;padding:2px 7px;border-radius:20px}
+.sidebar-bottom{margin-top:auto}
+.profile-mini{display:flex;align-items:center;gap:10px;padding:12px 8px;border-top:1px solid var(--line);transition:.2s}.profile-mini:hover .profile-name{color:#ff7180}.github-link{white-space:nowrap}
+.avatar{width:34px;height:34px;object-fit:cover;border-radius:50%;border:1px solid #6e1b28;background:#222}
+.profile-name{font-size:12px;font-weight:800}.profile-role{font-size:10px;color:var(--muted)}
+.main{min-width:0;padding:25px clamp(16px,3vw,38px) 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px}
+.breadcrumb{color:var(--muted);font-size:12px}.breadcrumb b{color:#eee}
+.top-actions{display:flex;align-items:center;gap:10px}
+.live-pill{display:flex;align-items:center;gap:8px;border:1px solid #234c3c;background:#0d2119;color:#7ce6b6;padding:7px 11px;border-radius:30px;font-size:11px;font-weight:800;letter-spacing:.7px}
+.dot{width:7px;height:7px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green);animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.35;box-shadow:0 0 2px var(--green)}}
+.icon-btn{width:35px;height:35px;border:1px solid var(--line);background:#16090c;color:#ddd;border-radius:9px}.language-select{background:#16090c;border:1px solid #54101e;color:#f4dfe3;border-radius:8px;padding:8px 9px;font-size:10px;font-weight:800;letter-spacing:1px}
+.page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin-bottom:22px}
+.eyebrow{color:var(--red);font-size:10px;font-weight:900;letter-spacing:2.4px;margin-bottom:7px}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.1;margin:0;letter-spacing:-1px}
+.subtitle{color:var(--muted);margin:8px 0 0;font-size:12px}
+.date-stamp{color:#888;font-size:11px;text-align:right}
+.date-stamp strong{display:block;color:#ddd;font-size:12px;margin-top:4px}
+.button{border:1px solid #5b1723;background:linear-gradient(135deg,#d51d35,#8f1022);color:#fff;padding:10px 14px;border-radius:9px;font-weight:800;font-size:11px;box-shadow:0 5px 18px #c21b302b;transition:.2s}
+.button:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.button.secondary{background:#151515;border-color:#333;box-shadow:none;color:#ddd}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:15px}
+.card{background:linear-gradient(145deg,#141414,#0f0f0f);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);min-width:0}
+.metric{padding:16px 17px;position:relative;overflow:hidden}
+.metric:after{content:"";position:absolute;width:85px;height:85px;border-radius:50%;right:-35px;top:-40px;background:#e91e3820;filter:blur(2px)}
+.metric-top{display:flex;justify-content:space-between;align-items:center;color:#999;font-size:11px}
+.metric-symbol{font-size:16px;color:var(--red)}
+.metric-value{font-size:29px;font-weight:850;letter-spacing:-1px;margin:12px 0 3px;font-variant-numeric:tabular-nums}
+.metric-foot{font-size:10px;color:#888}.up{color:#ff6575}.down{color:var(--green)}
+.content-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.9fr);gap:14px;margin-bottom:14px}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:16px 17px 10px;gap:10px}
+.card-title{font-size:12px;font-weight:850;letter-spacing:.3px}.card-sub{font-size:10px;color:var(--muted);margin-top:3px}
+.tag{font-size:9px;color:#ff8190;background:#35121a;border:1px solid #5a1b28;padding:4px 7px;border-radius:5px;font-weight:800;letter-spacing:.6px}
+.chart-wrap{height:225px;padding:5px 14px 15px}
+canvas{width:100%;height:100%;display:block}
+.threat-list{padding:4px 16px 13px;display:grid;gap:13px}
+.threat-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:10px}
+.threat-dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
+.threat-row:nth-child(2) .threat-dot{background:var(--amber)}.threat-row:nth-child(3) .threat-dot{background:var(--blue)}.threat-row:nth-child(4) .threat-dot{background:#b18cff}
+.threat-name{font-size:11px;font-weight:750}.threat-desc{font-size:9px;color:var(--muted);margin-top:2px}
+.threat-count{font-size:12px;font-weight:850;font-variant-numeric:tabular-nums}
+.bar{height:4px;background:#292929;border-radius:5px;margin-top:7px;overflow:hidden}.bar span{display:block;height:100%;background:var(--red);border-radius:5px}
+.bottom-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(250px,.8fr);gap:14px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search{background:#0b0b0b;border:1px solid #333;border-radius:7px;color:#eee;padding:7px 9px;font-size:10px;width:160px;outline:none}
+.search:focus{border-color:#a51c30}
+select{background:#0b0b0b;border:1px solid #333;color:#ccc;border-radius:7px;padding:7px;font-size:10px;outline:none}
+.table-scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th{text-align:left;color:#777;font-size:9px;letter-spacing:1px;font-weight:800;padding:11px 16px;border-top:1px solid #242424;border-bottom:1px solid #242424}
+td{padding:12px 16px;border-bottom:1px solid #202020;font-size:10px;color:#c9c9c9;white-space:nowrap}
+tbody tr:hover{background:#1a1012}
+.severity{font-size:9px;font-weight:900;padding:4px 7px;border-radius:5px;display:inline-block}
+.critical{background:#47131c;color:#ff6879}.high{background:#422b11;color:#ffc36a}.medium{background:#142b40;color:#85bdff}.low{background:#173327;color:#79ddb0}
+.source{color:#fff;font-weight:700}.muted{color:#777}
+.side-stack{display:grid;gap:14px;align-content:start}
+.health-body{padding:4px 17px 17px}
+.health-line{display:flex;justify-content:space-between;font-size:10px;color:#aaa;margin:11px 0 6px}.health-line b{color:#eee}
+.health-bar{height:6px;background:#292929;border-radius:10px;overflow:hidden}.health-bar span{height:100%;display:block;border-radius:10px;background:linear-gradient(90deg,#9e1327,#f02c46)}
+.system-foot{display:flex;justify-content:space-between;color:#777;font-size:9px;margin-top:13px;padding-top:12px;border-top:1px solid #242424}
+.feed{padding:3px 16px 15px;display:grid;gap:12px}
+.feed-item{display:grid;grid-template-columns:26px 1fr;gap:9px}
+.feed-icon{width:25px;height:25px;border-radius:7px;background:#31121a;color:#ff7180;display:grid;place-items:center;font-size:12px}
+.feed-text{font-size:10px;color:#ccc;line-height:1.4}.feed-text b{color:#fff}.feed-time{font-size:9px;color:#777;margin-top:3px}
+.footer{display:flex;justify-content:space-between;gap:10px;color:#666;font-size:9px;margin-top:22px;padding:0 2px}
+.toast{position:fixed;right:22px;bottom:22px;background:#171717;border:1px solid #5c1a28;color:#fff;border-radius:10px;padding:12px 15px;box-shadow:var(--shadow);font-size:11px;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s;z-index:5}
+.toast.show{opacity:1;transform:translateY(0)}
+.mobile-menu{display:none}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(115deg,transparent 0 68%,#7b00151a 68.1%,transparent 68.5%);opacity:.7}
+.rtl{font-family:Tahoma,"Segoe UI",sans-serif}.rtl .sidebar{border-right:0;border-left:1px solid var(--line)}.rtl .nav button{text-align:right}.rtl .nav-count{margin-left:0;margin-right:auto}.rtl .profile-mini{flex-direction:row-reverse}.rtl .breadcrumb,.rtl .card-head,.rtl .metric-top{text-align:right}.rtl .date-stamp{text-align:left}.rtl .footer{direction:rtl}
+@media(max-width:1050px){.app{grid-template-columns:205px minmax(0,1fr)}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.content-grid,.bottom-grid{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .app{display:block}.sidebar{position:fixed;z-index:10;left:-260px;width:245px;transition:left .25s;box-shadow:var(--shadow)}.sidebar.open{left:0}
+ .main{padding:17px 13px 30px}.mobile-menu{display:inline-grid;place-items:center}.topbar{margin-bottom:22px}
+ .page-heading{align-items:flex-start;flex-direction:column}.date-stamp{text-align:left}.metrics{gap:9px}.metric{padding:13px}.metric-value{font-size:25px}
+ .card-head{align-items:flex-start;flex-direction:column}.toolbar{width:100%}.search{flex:1;min-width:120px}
+ .chart-wrap{height:205px}.footer{flex-direction:column}
+}
+@media(max-width:390px){.metrics{grid-template-columns:1fr 1fr}.metric-value{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark"><img src="https://i.postimg.cc/bwtc5xcX/Mr-EXE-transparent.webp" alt="MR.DOTEXE emblem"></div>
+    <div><div class="brand-name">MR.DOTEXE</div><div class="brand-sub">SECURITY OPERATIONS</div></div>
+  </div>
+  <div>
+    <div class="nav-label">WORKSPACE</div>
+    <nav class="nav">
+      <button class="active" data-section="overview"><span class="nav-icon">▦</span>Overview</button>
+      <button data-section="events"><span class="nav-icon">⌁</span>Security Events <span class="nav-count" id="nav-alerts">08</span></button>
+      <button data-section="threats"><span class="nav-icon">◈</span>Threat Intelligence</button>
+      <button data-section="assets"><span class="nav-icon">▣</span>Assets & Endpoints</button>
+      <button data-section="reports"><span class="nav-icon">▤</span>Reports</button>
+    </nav>
+  </div>
+  <div>
+    <div class="nav-label">SYSTEM</div>
+    <nav class="nav">
+      <button data-section="settings"><span class="nav-icon">⚙</span>Settings</button>
+      <button id="docs-btn"><span class="nav-icon">⌘</span>Documentation</button>
+    </nav>
+  </div>
+  <div class="sidebar-bottom">
+    <a class="profile-mini" href="https://github.com/MrDotExe" target="_blank" rel="noopener noreferrer" aria-label="Visit MR.DOTEXE GitHub profile">
+      <img class="avatar" src="https://i.postimg.cc/bwtc5xcX/Mr-EXE-transparent.webp" alt="MR.DOTEXE brand avatar" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+      <div class="avatar-fallback" style="display:none;width:34px;height:34px;border-radius:50%;background:#35121a;color:#ff7180;place-items:center;font-weight:900">M</div>
+      <div><div class="profile-name">MR.DOTEXE</div><div class="profile-role">GITHUB PROFILE ↗</div></div>
+    </a>
+  </div>
+</aside>
+<main class="main">
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:11px"><button class="icon-btn mobile-menu" id="menu-btn" aria-label="Open menu">☰</button><div class="breadcrumb"><span data-i18n="workspace">Workspace</span> <span class="muted">/</span> <b data-i18n="overview">Overview</b></div></div>
+    <div class="top-actions"><select id="language-select" aria-label="Select language" class="language-select"><option value="en">EN</option><option value="ru">RU</option><option value="de">DE</option><option value="fa">FA</option></select><a class="button secondary github-link" href="https://github.com/MrDotExe" target="_blank" rel="noopener noreferrer" title="Open MR.DOTEXE GitHub profile">↗ GitHub Profile</a><div class="live-pill"><span class="dot"></span> CONSOLE READY</div><button class="icon-btn" id="refresh-btn" title="Refresh demo data">↻</button></div>
+  </header>
+  <section class="page-heading">
+    <div><div class="eyebrow" data-i18n="eyebrow">SECURITY OPERATIONS CENTER // 01</div><h1><span data-i18n="threatOverview">Threat Overview</span><span style="color:var(--red)">.</span></h1><p class="subtitle" data-i18n="subtitle">Monitor, detect, and investigate security activity across your environment.</p></div>
+    <div class="date-stamp"><span data-i18n="localTime">LOCAL CONSOLE TIME</span><strong id="clock">--:--:--</strong></div>
+  </section>
+  <section class="metrics">
+    <article class="card metric"><div class="metric-top"><span data-i18n="totalEvents">TOTAL EVENTS</span> <span class="metric-symbol">⌁</span></div><div class="metric-value" id="total-events">2,481</div><div class="metric-foot"><span class="up">↑ 12.8%</span> vs previous period</div></article>
+    <article class="card metric"><div class="metric-top"><span data-i18n="activeThreats">ACTIVE THREATS</span> <span class="metric-symbol">◈</span></div><div class="metric-value" id="active-threats">08</div><div class="metric-foot"><span class="up">3 critical</span> require attention</div></article>
+    <article class="card metric"><div class="metric-top"><span data-i18n="blockedAttacks">BLOCKED ATTACKS</span> <span class="metric-symbol">⛨</span></div><div class="metric-value" id="blocked">1,204</div><div class="metric-foot"><span class="down">↑ 8.2%</span> blocked successfully</div></article>
+    <article class="card metric"><div class="metric-top"><span data-i18n="endpointsOnline">ENDPOINTS ONLINE</span> <span class="metric-symbol">▣</span></div><div class="metric-value" id="endpoints">24<span style="font-size:15px;color:#777">/26</span></div><div class="metric-foot"><span class="down">92.3%</span> fleet availability</div></article>
+  </section>
+  <section class="content-grid">
+    <article class="card">
+      <div class="card-head"><div><div class="card-title" data-i18n="eventTelemetry">EVENT TELEMETRY</div><div class="card-sub" data-i18n="eventTelemetrySub">Security events detected over the last 24 hours</div></div><span class="tag">SHOWCASE TELEMETRY</span></div>
+      <div class="chart-wrap"><canvas id="eventChart" aria-label="Security events line chart"></canvas></div>
+    </article>
+    <article class="card" id="threats">
+      <div class="card-head"><div><div class="card-title" data-i18n="threatClass">THREAT CLASSIFICATION</div><div class="card-sub" data-i18n="threatClassSub">Distribution by detection category</div></div><span class="tag">24H</span></div>
+      <div class="threat-list">
+        <div><div class="threat-row"><span class="threat-dot"></span><div><div class="threat-name">Brute-force attempts</div><div class="threat-desc">Authentication anomaly</div></div><div class="threat-count">42%</div></div><div class="bar"><span style="width:42%"></span></div></div>
+        <div><div class="threat-row"><span class="threat-dot"></span><div><div class="threat-name">Malware indicators</div><div class="threat-desc">Endpoint detection</div></div><div class="threat-count">27%</div></div><div class="bar"><span style="width:27%;background:var(--amber)"></span></div></div>
+        <div><div class="threat-row"><span class="threat-dot"></span><div><div class="threat-name">Suspicious network</div><div class="threat-desc">Network behavior analysis</div></div><div class="threat-count">19%</div></div><div class="bar"><span style="width:19%;background:var(--blue)"></span></div></div>
+        <div><div class="threat-row"><span class="threat-dot"></span><div><div class="threat-name">Privilege anomalies</div><div class="threat-desc">Identity & access monitoring</div></div><div class="threat-count">12%</div></div><div class="bar"><span style="width:12%;background:#b18cff"></span></div></div>
+      </div>
+    </article>
+  </section>
+  <section class="bottom-grid">
+    <article class="card" id="events">
+      <div class="card-head">
+        <div><div class="card-title" data-i18n="eventLog">SECURITY EVENT LOG</div><div class="card-sub" data-i18n="eventLogSub">Prioritized detections from monitored endpoints</div></div>
+        <div class="toolbar"><input class="search" id="event-search" type="search" placeholder="Search events…" aria-label="Search events"><select id="severity-filter" aria-label="Filter by severity"><option value="all" data-i18n="allSeverity">All severity</option><option value="Critical" data-i18n="critical">Critical</option><option value="High" data-i18n="high">High</option><option value="Medium" data-i18n="medium">Medium</option><option value="Low" data-i18n="low">Low</option></select></div>
+      </div>
+      <div class="table-scroll"><table><thead><tr><th>SEVERITY</th><th>EVENT</th><th>SOURCE</th><th>TIME</th><th>STATUS</th></tr></thead><tbody id="event-body"></tbody></table></div>
+      <div id="empty-state" data-i18n="noEvents" style="display:none;padding:20px;text-align:center;color:#777;font-size:11px">No events match your filters.</div>
+    </article>
+    <div class="side-stack">
+      <article class="card" id="assets">
+        <div class="card-head"><div><div class="card-title" data-i18n="environmentHealth">ENVIRONMENT HEALTH</div><div class="card-sub" data-i18n="environmentHealthSub">Monitored infrastructure status</div></div><span style="color:var(--green);font-size:10px;font-weight:800">● HEALTHY</span></div>
+        <div class="health-body">
+          <div class="health-line"><span>CPU UTILIZATION</span><b>38%</b></div><div class="health-bar"><span style="width:38%"></span></div>
+          <div class="health-line"><span>MEMORY USAGE</span><b>64%</b></div><div class="health-bar"><span style="width:64%"></span></div>
+          <div class="health-line"><span>NETWORK LOAD</span><b>21%</b></div><div class="health-bar"><span style="width:21%"></span></div>
+          <div class="system-foot"><span>SIEM ENGINE</span><b style="color:var(--green)">OPERATIONAL</b></div>
+        </div>
+      </article>
+      <article class="card">
+        <div class="card-head"><div><div class="card-title" data-i18n="analystActivity">ANALYST ACTIVITY</div><div class="card-sub" data-i18n="analystActivitySub">Recent platform notifications</div></div></div>
+        <div class="feed" id="activity-feed">
+          <div class="feed-item"><div class="feed-icon">✓</div><div><div class="feed-text"><b>Firewall policy</b> blocked suspicious inbound traffic.</div><div class="feed-time">2 MIN AGO · EDGE-FW-01</div></div></div>
+          <div class="feed-item"><div class="feed-icon">⌕</div><div><div class="feed-text"><b>Correlation rule</b> flagged repeated login failures.</div><div class="feed-time">8 MIN AGO · AUTH-SRV-02</div></div></div>
+          <div class="feed-item"><div class="feed-icon">◈</div><div><div class="feed-text"><b>Endpoint agent</b> completed scheduled health check.</div><div class="feed-time">14 MIN AGO · WS-014</div></div></div>
+        </div>
+      </article>
+    </div>
+  </section>
+  <footer class="footer"><span>© 2026 <a href="https://github.com/MrDotExe" target="_blank" rel="noopener noreferrer" style="color:#ddd">MR.DOTEXE ↗</a> · MINI SOC DASHBOARD</span><span>SHOWCASE ENVIRONMENT · SYNTHETIC TELEMETRY</span><span>BUILD 1.0.0</span></footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(() => {
+  "use strict";
+  // Demo telemetry only. Replace this array with events from your authorized SIEM/API.
+  const events = [
+    {severity:"Critical",event:"Multiple failed SSH authentications",source:"192.0.2.44",time:"10:42:18",status:"Investigating"},
+    {severity:"High",event:"Suspicious PowerShell execution pattern",source:"WS-014",time:"10:38:51",status:"Contained"},
+    {severity:"High",event:"Unusual outbound connection volume",source:"10.0.4.21",time:"10:31:09",status:"Review"},
+    {severity:"Medium",event:"New administrator account created",source:"AUTH-SRV-02",time:"10:22:34",status:"Review"},
+    {severity:"Critical",event:"Repeated login failures — admin",source:"198.51.100.17",time:"10:17:02",status:"Blocked"},
+    {severity:"Low",event:"Endpoint agent heartbeat restored",source:"WS-009",time:"10:05:46",status:"Resolved"},
+    {severity:"Medium",event:"Unusual DNS query pattern",source:"10.0.2.18",time:"09:54:13",status:"Review"},
+    {severity:"Critical",event:"Malware signature match (test sample)",source:"LAB-VM-03",time:"09:41:27",status:"Quarantined"}
+  ];
+  const $ = id => document.getElementById(id);
+  const tbody = $("event-body");
+  const severityClass = s => s.toLowerCase();
+  function renderEvents(){
+    const q = $("event-search").value.toLowerCase().trim();
+    const f = $("severity-filter").value;
+    const rows = events.filter(e => (f==="all" || e.severity===f) && [e.event,e.source,e.status,e.severity].join(" ").toLowerCase().includes(q));
+    tbody.innerHTML = rows.map(e => `<tr><td><span class="severity ${severityClass(e.severity)}">${e.severity.toUpperCase()}</span></td><td class="source">${e.event}</td><td>${e.source}</td><td class="muted">${e.time}</td><td>${e.status}</td></tr>`).join("");
+    $("empty-state").style.display = rows.length ? "none" : "block";
+    $("nav-alerts").textContent = String(rows.length).padStart(2,"0");
+  }
+  $("event-search").addEventListener("input",renderEvents);
+  $("severity-filter").addEventListener("change",renderEvents);
+  renderEvents();
+
+  function updateClock(){
+    $("clock").textContent = new Intl.DateTimeFormat(undefined,{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(new Date());
+  }
+  updateClock(); setInterval(updateClock,1000);
+
+  // Responsive canvas chart (no external charting library).
+  const canvas = $("eventChart"), ctx = canvas.getContext("2d");
+  let chartValues = [18,24,20,31,28,36,32,45,39,52,47,42,58,50,63,55,69,60,74,66,81,72,88,76];
+  function drawChart(){
+    const rect = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio||1,2);
+    canvas.width = Math.max(1,Math.floor(rect.width*dpr)); canvas.height = Math.max(1,Math.floor(rect.height*dpr));
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    const w=rect.width,h=rect.height,p={l:30,r:10,t:12,b:25},cw=w-p.l-p.r,ch=h-p.t-p.b;
+    ctx.clearRect(0,0,w,h);
+    ctx.font="9px system-ui";ctx.fillStyle="#777";ctx.strokeStyle="#292929";ctx.lineWidth=1;
+    for(let i=0;i<5;i++){
+      const y=p.t+ch*i/4;ctx.beginPath();ctx.moveTo(p.l,y);ctx.lineTo(w-p.r,y);ctx.stroke();
+      ctx.fillText(String(100-i*25),2,y+3);
+    }
+    const points=chartValues.map((v,i)=>({x:p.l+cw*i/(chartValues.length-1),y:p.t+ch*(1-v/100)}));
+    const grad=ctx.createLinearGradient(0,p.t,0,h-p.b);grad.addColorStop(0,"rgba(239,35,60,.28)");grad.addColorStop(1,"rgba(239,35,60,0)");
+    ctx.beginPath();ctx.moveTo(points[0].x,h-p.b);points.forEach(pt=>ctx.lineTo(pt.x,pt.y));ctx.lineTo(points.at(-1).x,h-p.b);ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+    ctx.beginPath();points.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));ctx.strokeStyle="#ef233c";ctx.lineWidth=2;ctx.stroke();
+    points.forEach((pt,i)=>{if(i%4===0){ctx.beginPath();ctx.arc(pt.x,pt.y,2.5,0,Math.PI*2);ctx.fillStyle="#ff5266";ctx.fill();}});
+    ["00:00","04:00","08:00","12:00","16:00","20:00","24:00"].forEach((t,i)=>{ctx.fillStyle="#777";ctx.fillText(t,p.l+cw*i/6-12,h-7);});
+  }
+  new ResizeObserver(drawChart).observe(canvas); drawChart();
+
+  function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
+  $("refresh-btn").addEventListener("click",()=>{
+    chartValues=chartValues.map(v=>Math.max(8,Math.min(96,v+Math.round((Math.random()-.5)*17))));
+    $("total-events").textContent=(2481+Math.floor(Math.random()*30)).toLocaleString();
+    $("blocked").textContent=(1204+Math.floor(Math.random()*18)).toLocaleString();
+    drawChart();toast("Showcase telemetry refreshed.");
+  });
+  $("docs-btn").addEventListener("click",()=>toast("Showcase build · see README for setup and customization."));
+  document.querySelectorAll(".nav button[data-section]").forEach(btn=>btn.addEventListener("click",()=>{
+    document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+    const target=$(btn.dataset.section);
+    if(target)target.scrollIntoView({behavior:"smooth",block:"start"});
+    if(window.innerWidth<=700)$("sidebar").classList.remove("open");
+    if(btn.dataset.section==="reports")toast("Reports module is a UI placeholder in this demo.");
+    if(btn.dataset.section==="settings")toast("Settings module is a UI placeholder in this demo.");
+  }));
+  $("menu-btn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
+
+  const translations = {
+    en: {
+      workspace:"Workspace",overview:"Overview",eyebrow:"SECURITY OPERATIONS CENTER // 01",threatOverview:"Threat Overview",
+      subtitle:"Monitor, detect, and investigate security activity across your environment.",localTime:"LOCAL CONSOLE TIME",
+      totalEvents:"TOTAL EVENTS",activeThreats:"ACTIVE THREATS",blockedAttacks:"BLOCKED ATTACKS",endpointsOnline:"ENDPOINTS ONLINE",
+      eventTelemetry:"EVENT TELEMETRY",eventTelemetrySub:"Security events detected over the last 24 hours",
+      threatClass:"THREAT CLASSIFICATION",threatClassSub:"Distribution by detection category",eventLog:"SECURITY EVENT LOG",
+      eventLogSub:"Prioritized detections from monitored endpoints",environmentHealth:"ENVIRONMENT HEALTH",
+      environmentHealthSub:"Monitored infrastructure status",analystActivity:"ANALYST ACTIVITY",
+      analystActivitySub:"Recent platform notifications",allSeverity:"All severity",critical:"Critical",high:"High",medium:"Medium",low:"Low",
+      noEvents:"No events match your filters."
+    },
+    ru: {
+      workspace:"Рабочая область",overview:"Обзор",eyebrow:"ЦЕНТР МОНИТОРИНГА БЕЗОПАСНОСТИ // 01",threatOverview:"Обзор угроз",
+      subtitle:"Мониторинг, обнаружение и расследование событий безопасности.",localTime:"ЛОКАЛЬНОЕ ВРЕМЯ КОНСОЛИ",
+      totalEvents:"ВСЕГО СОБЫТИЙ",activeThreats:"АКТИВНЫЕ УГРОЗЫ",blockedAttacks:"ЗАБЛОКИРОВАННЫЕ АТАКИ",endpointsOnline:"УЗЛЫ В СЕТИ",
+      eventTelemetry:"ТЕЛЕМЕТРИЯ СОБЫТИЙ",eventTelemetrySub:"События безопасности за последние 24 часа",
+      threatClass:"КЛАССИФИКАЦИЯ УГРОЗ",threatClassSub:"Распределение по категориям обнаружения",eventLog:"ЖУРНАЛ СОБЫТИЙ",
+      eventLogSub:"Приоритетные события с контролируемых узлов",environmentHealth:"СОСТОЯНИЕ СРЕДЫ",
+      environmentHealthSub:"Состояние контролируемой инфраструктуры",analystActivity:"АКТИВНОСТЬ АНАЛИТИКА",
+      analystActivitySub:"Последние уведомления платформы",allSeverity:"Любой уровень",critical:"Критический",high:"Высокий",medium:"Средний",low:"Низкий",
+      noEvents:"По заданным фильтрам событий нет."
+    },
+    de: {
+      workspace:"Arbeitsbereich",overview:"Übersicht",eyebrow:"SECURITY OPERATIONS CENTER // 01",threatOverview:"Bedrohungsübersicht",
+      subtitle:"Sicherheitsaktivitäten überwachen, erkennen und untersuchen.",localTime:"LOKALE KONSOLENZEIT",
+      totalEvents:"EREIGNISSE GESAMT",activeThreats:"AKTIVE BEDROHUNGEN",blockedAttacks:"BLOCKIERTE ANGRIFFE",endpointsOnline:"ENDPUNKTE ONLINE",
+      eventTelemetry:"EREIGNIS-TELEMETRIE",eventTelemetrySub:"Erkannte Sicherheitsereignisse der letzten 24 Stunden",
+      threatClass:"BEDROHUNGSKLASSIFIZIERUNG",threatClassSub:"Verteilung nach Erkennungskategorie",eventLog:"SICHERHEITSEREIGNISSE",
+      eventLogSub:"Priorisierte Erkennungen überwachter Endpunkte",environmentHealth:"SYSTEMZUSTAND",
+      environmentHealthSub:"Status der überwachten Infrastruktur",analystActivity:"ANALYSTENAKTIVITÄT",
+      analystActivitySub:"Aktuelle Plattformmeldungen",allSeverity:"Alle Stufen",critical:"Kritisch",high:"Hoch",medium:"Mittel",low:"Niedrig",
+      noEvents:"Keine Ereignisse für diese Filter gefunden."
+    },
+    fa: {
+      workspace:"محیط کاری",overview:"نمای کلی",eyebrow:"مرکز عملیات امنیت // ۰۱",threatOverview:"نمای کلی تهدیدها",
+      subtitle:"پایش، شناسایی و بررسی رویدادهای امنیتی در محیط شما.",localTime:"زمان محلی کنسول",
+      totalEvents:"مجموع رویدادها",activeThreats:"تهدیدهای فعال",blockedAttacks:"حملات مسدودشده",endpointsOnline:"نقاط پایانی آنلاین",
+      eventTelemetry:"تله‌متری رویدادها",eventTelemetrySub:"رویدادهای امنیتی شناسایی‌شده در ۲۴ ساعت گذشته",
+      threatClass:"دسته‌بندی تهدیدها",threatClassSub:"توزیع بر اساس دسته شناسایی",eventLog:"گزارش رویدادهای امنیتی",
+      eventLogSub:"رویدادهای اولویت‌بندی‌شده از نقاط پایانی تحت پایش",environmentHealth:"سلامت محیط",
+      environmentHealthSub:"وضعیت زیرساخت تحت پایش",analystActivity:"فعالیت تحلیل‌گر",
+      analystActivitySub:"آخرین اعلان‌های سامانه",allSeverity:"همه سطوح",critical:"بحرانی",high:"زیاد",medium:"متوسط",low:"کم",
+      noEvents:"رویدادی با این فیلترها پیدا نشد."
+    }
+  };
+  function setLanguage(lang){
+    const dict=translations[lang]||translations.en;
+    document.documentElement.lang=lang;
+    document.documentElement.dir=lang==="fa"?"rtl":"ltr";
+    document.body.classList.toggle("rtl",lang==="fa");
+    document.querySelectorAll("[data-i18n]").forEach(el=>{
+      const key=el.getAttribute("data-i18n"); if(dict[key]) el.textContent=dict[key];
+    });
+    $("language-select").value=lang;
+    try{localStorage.setItem("mr-dotexe-language",lang)}catch(e){}
+    drawChart();
+  }
+  $("language-select").addEventListener("change",e=>setLanguage(e.target.value));
+  let preferred="en";try{preferred=localStorage.getItem("mr-dotexe-language")||"en"}catch(e){}
+  setLanguage(preferred);
+
+})();
+</script>
+</body>
+</html>
